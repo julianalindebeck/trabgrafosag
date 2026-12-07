@@ -22,8 +22,8 @@ void Grafo::inicializaMatriz() {
     matriz.resize(this->n, vector<int>(this->n, 0));
 }
 
-vector<vector<int>> Grafo::getMatriz(){
-    return this->matriz;
+const vector<vector<int>>& Grafo::getMatriz() const {
+    return matriz;
 }
 
 void Grafo::adicionaAresta(int v, int u) {

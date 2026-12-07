@@ -8,18 +8,23 @@ using namespace std;
 
 GulosoRandomizado::GulosoRandomizado() {}
 
-int GulosoRandomizado::verificaFolhas(Grafo* AGMaxFolhas){
+int GulosoRandomizado::verificaFolhas(Grafo* AGMaxFolhas) {
     int folhas = 0;
+    const auto& matriz = AGMaxFolhas->getMatriz();
+    const int n = AGMaxFolhas->getN();
 
-    for(int i = 0; i<AGMaxFolhas->getN(); i++){
-        int cont = 0; 
-        for(int j = 0; j<AGMaxFolhas->getN(); j++){
-            if(AGMaxFolhas->getMatriz()[i][j] == 1)
+    for (int i = 0; i < n; i++) {
+        int cont = 0;
+
+        for (int j = 0; j < n; j++) {
+            if (matriz[i][j] == 1)
                 cont++;
         }
-        if(cont==1)
+
+        if (cont == 1)
             folhas++;
     }
+
     return folhas;
 }
 

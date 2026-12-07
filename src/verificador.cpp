@@ -12,7 +12,7 @@ ResultadoVerificacao verificaSolucao(Grafo* grafo, Grafo* solucao, int valorObje
     }
 
     const int n = grafo->getN();
-    const vector<vector<int>> matriz = solucao->getMatriz();
+    const auto& matriz = solucao->getMatriz();
     int numeroArestas = 0;
     vector<int> graus(n, 0);
     bool viavel = true;

@@ -27,7 +27,7 @@ class Grafo {
         
         void imprimeGrafo(ostream& saida);
 
-        vector<vector<int>> getMatriz();
+        const vector<vector<int>>& getMatriz() const;
 
         bool verificaAresta(int v, int u);
 
