@@ -1,0 +1,29 @@
+Execução via linha de comando (Linux)
+
+Na raiz do repositório, compile o programa:
+    g++ -std=c++11 -Iinclude src/*.cpp -o programa
+
+Execute informando o caminho de uma instância:
+    ./programa caminho_para_instancia
+
+Opcionalmente, informe uma semente inteira para as execuções aleatórias:
+    ./programa caminho_para_instancia 123
+
+O programa executa os três algoritmos em sequência.
+
+Durante a execução, informe:
+
+- Um alfa entre 0 e 1 para o guloso randomizado.
+- A quantidade de alfas do guloso reativo e, em seguida, cada alfa
+  (os valores devem estar entre 0 e 1).
+- O número de iterações do guloso randomizado.
+- O número de iterações e o tamanho do bloco do guloso reativo.
+
+As quantidades de iterações e o tamanho do bloco devem ser positivos.
+
+Cada algoritmo é executado 10 vezes.
+
+Se a semente não for informada, ela é gerada automaticamente.
+
+Os resultados são registrados em resultados/resultados.csv e as melhores
+soluções em resultados/saida_<nome-da-instancia>.txt.
