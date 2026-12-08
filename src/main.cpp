@@ -16,6 +16,8 @@
 
 using namespace std;
 
+// funções auxiliares
+
 int contaArestas(Grafo* grafo) {
     int somaGraus = 0;
     for (int vertice = 1; vertice <= grafo->getN(); vertice++) {
@@ -53,6 +55,7 @@ int verificaSolucaoOuFalha(const string& nome, Grafo* grafo, Grafo* solucao, int
 }
 
 int main(int argc, char* argv[]) {
+    
     if (argc == 1) {
         cerr << "Informe o arquivo da instancia.\n";
         return 1;
@@ -61,50 +64,95 @@ int main(int argc, char* argv[]) {
     const string instancia = argv[1];
 
     unsigned seedBase = argc > 2
-        ? static_cast<unsigned>(stoul(argv[2]))
-        : random_device{}();
+        ? static_cast<unsigned>(stoul(argv[2])) : random_device{}();
 
     unsigned contadorSeed = 0;
 
-    vector<float> alfasReativas = {0.2f, 0.3f, 0.4f};
-
     int execucoes = 10;
-    int iteracoesRandomizado = 30;
-    int iteracoesReativas = 300;
-    int tamanhoBloco = 30;
 
-    cout << "Seed base: " << seedBase << "\n";
+    // parâmetros para os algoritmos guloso randomizado e reativo
+    float alfaRandomizado;
+    vector<float> alfasReativas;
+    int iteracoesRandomizado;
+    int iteracoesReativas;
+    int tamanhoBloco;
 
+    // solicita parâmetros
+    cout << "Digite o alfa do guloso randomizado: ";
+    cin >> alfaRandomizado;
+    if (!cin) {
+        cerr << "Entrada invalida.\n";
+        return 1;
+    }
+
+    int quantidadeAlfas;
+    cout << "Quantos valores de alfa para o guloso reativo? ";
+    cin >> quantidadeAlfas;
+    if (!cin || quantidadeAlfas <= 0) {
+        cerr << "Entrada invalida.\n";
+        return 1;
+    }
+
+    for (int i = 0; i < quantidadeAlfas; i++) {
+        float alfa;
+        cout << "Digite o alfa " << i + 1 << ": ";
+        if (!(cin >> alfa)) {
+            cerr << "Entrada invalida.\n";
+            return 1;
+        }
+
+        alfasReativas.push_back(alfa);
+    }
+
+    cout << "Digite o numero de iteracoes do guloso randomizado: ";
+    cin >> iteracoesRandomizado;
+    if (!cin || iteracoesRandomizado <= 0) {
+        cerr << "Numero de iteracoes invalido.\n";
+        return 1;
+    }
+
+    cout << "Digite o numero de iteracoes do guloso reativo: ";
+    cin >> iteracoesReativas;
+    if (!cin || iteracoesReativas <= 0) {
+        cerr << "Numero de iteracoes invalido.\n";
+        return 1;
+    }
+    
+    cout << "Digite o tamanho do bloco do guloso reativo: ";
+    cin >> tamanhoBloco;
+    if (!cin || tamanhoBloco <= 0) {
+        cerr << "Tamanho do bloco invalido.\n";
+        return 1;
+    }
+
+    cout << "Seed base: " << seedBase << "\n\n";
+
+    // carrega grafo da instância
     Grafo g = lerGrafo(instancia);
     int arestasInstancia = contaArestas(&g);
-
     imprimeResumo("Grafo carregado", &g);
 
-    // Guarda as melhores solucoes de cada algoritmo
+    // guarda as melhores soluções de cada algoritmo
     Grafo* melhorGulosoAG = nullptr;
     Grafo* melhorRandomizadoAG = nullptr;
     Grafo* melhorReativoAG = nullptr;
 
-    //guloso normal
+    // guloso normal
     Guloso* guloso = new Guloso();
-
     double somaTempoGuloso = 0;
     int melhorGuloso = -1;
 
+    // executa o algoritmo guloso normal várias vezes
     for (int i = 0; i < execucoes; i++) {
-
         unsigned seed = seedBase + contadorSeed++;
 
         chrono::steady_clock::time_point inicio = chrono::steady_clock::now();
 
         Grafo* g2 = guloso->geraAGMaxFolhas(&g);
 
-        double tempoGuloso = chrono::duration<double, milli>(
-            chrono::steady_clock::now() - inicio
-        ).count();
+        double tempoGuloso = chrono::duration<double, milli>(chrono::steady_clock::now() - inicio).count();
 
-        const int folhasGuloso = verificaSolucaoOuFalha(
-            "Guloso", &g, g2, contaFolhas(g2));
+        const int folhasGuloso = verificaSolucaoOuFalha("Guloso", &g, g2, contaFolhas(g2));
 
         somaTempoGuloso += tempoGuloso;
 
@@ -125,77 +173,77 @@ int main(int argc, char* argv[]) {
     }
 
     cout << "Melhor guloso: " << melhorGuloso << "\n";
-    cout << "Tempo medio guloso: " << somaTempoGuloso / execucoes << " ms\n";
+    cout << "Tempo medio guloso: " << somaTempoGuloso / execucoes << " ms\n\n";
 
-    //guloso randomizado
+    // guloso randomizado
     GulosoRandomizado* guloso_randomizado = new GulosoRandomizado();
-
     int melhorRandomizadoGlobal = -1;
+    double somaTempoRandomizado = 0;
+    double somaFolhasRandomizado = 0;
+    int melhorRandomizado = -1;
 
-    for (float alfaRandomizado : alfasReativas) {
+    // executa o algoritmo guloso randomizado várias vezes
+    for (int i = 0; i < execucoes; i++) {
+        unsigned seed = seedBase + contadorSeed++;
+        mt19937 generator(seed);
 
-        double somaTempoRandomizado = 0;
-        double somaFolhasRandomizado = 0;
-        int melhorRandomizado = -1;
+        double mediaRandomizado = 0;
 
-        for (int i = 0; i < execucoes; i++) {
+        chrono::steady_clock::time_point inicio = chrono::steady_clock::now();
 
-            unsigned seed = seedBase + contadorSeed++;
-            mt19937 generator(seed);
+        Grafo* g3 = guloso_randomizado->geraAGMaxFolhas(
+            &g, alfaRandomizado, iteracoesRandomizado,
+            generator, &mediaRandomizado);
 
-            double mediaRandomizado = 0;
+        double tempoRandomizado = chrono::duration<double, milli>(chrono::steady_clock::now() - inicio).count();
 
-            chrono::steady_clock::time_point inicio = chrono::steady_clock::now();
+        const int folhasRandomizado = verificaSolucaoOuFalha(
+            "Guloso randomizado", &g, g3, contaFolhas(g3));
 
-            Grafo* g3 = guloso_randomizado->geraAGMaxFolhas(
-                &g, alfaRandomizado, iteracoesRandomizado,
-                generator, &mediaRandomizado);
+        somaTempoRandomizado += tempoRandomizado;
+        somaFolhasRandomizado += mediaRandomizado;
 
-            double tempoRandomizado = chrono::duration<double, milli>(
-                chrono::steady_clock::now() - inicio
-            ).count();
+        registraResultado(
+            instancia, g.getN(), arestasInstancia,
+            "Guloso randomizado", to_string(alfaRandomizado),
+            iteracoesRandomizado, -1, seed,
+            tempoRandomizado, folhasRandomizado, mediaRandomizado
+        );
 
-            const int folhasRandomizado = verificaSolucaoOuFalha(
-                "Guloso randomizado", &g, g3, contaFolhas(g3));
-
-            somaTempoRandomizado += tempoRandomizado;
-            somaFolhasRandomizado += mediaRandomizado;
-
-            registraResultado(
-                instancia, g.getN(), arestasInstancia,
-                "Guloso randomizado", to_string(alfaRandomizado),
-                iteracoesRandomizado, -1, seed,
-                tempoRandomizado, folhasRandomizado, mediaRandomizado
-            );
-
-            if (folhasRandomizado > melhorRandomizado) {
-                melhorRandomizado = folhasRandomizado;
-            }
-
-            if (folhasRandomizado > melhorRandomizadoGlobal) {
-                melhorRandomizadoGlobal = folhasRandomizado;
-
-                delete melhorRandomizadoAG;
-                melhorRandomizadoAG = g3;
-            } else {
-                delete g3;
-            }
+        if (folhasRandomizado > melhorRandomizado) {
+            melhorRandomizado = folhasRandomizado;
         }
 
-        cout << "Randomizado - alfa " << alfaRandomizado << "\n";
-        cout << "Melhor solucao: " << melhorRandomizado << "\n";
-        cout << "Tempo medio: " << somaTempoRandomizado / execucoes << " ms\n";
+        if (folhasRandomizado > melhorRandomizadoGlobal) {
+            melhorRandomizadoGlobal = folhasRandomizado;
+
+            delete melhorRandomizadoAG;
+            melhorRandomizadoAG = g3;
+        } else {
+            delete g3;
+        }
     }
 
-    //guloso reativo
-    GulosoReativo* guloso_reativo = new GulosoReativo();
+    cout << "Randomizado - alfa " << alfaRandomizado << "\n";
+    cout << "Melhor solucao: " << melhorRandomizado << "\n";
+    cout << "Tempo medio: " << somaTempoRandomizado / execucoes << " ms\n\n";
 
+    // guloso reativo
+    GulosoReativo* guloso_reativo = new GulosoReativo();
     double somaTempoReativo = 0;
     double somaFolhasReativas = 0;
     int melhorReativo = -1;
+    stringstream alfasReativasTexto;
 
+    for (size_t i = 0; i < alfasReativas.size(); i++) {
+        if (i > 0) {
+            alfasReativasTexto << ';';
+        }
+        alfasReativasTexto << alfasReativas[i];
+    }
+
+    // executa o algoritmo guloso reativo várias vezes
     for (int i = 0; i < execucoes; i++) {
-
         unsigned seed = seedBase + contadorSeed++;
         mt19937 generator(seed);
 
@@ -208,19 +256,16 @@ int main(int argc, char* argv[]) {
             &g, alfasReativas, iteracoesReativas,
             tamanhoBloco, generator, &mediaReativa, &melhorAlfa);
 
-        double tempoReativo = chrono::duration<double, milli>(
-            chrono::steady_clock::now() - inicio
-        ).count();
+        double tempoReativo = chrono::duration<double, milli>(chrono::steady_clock::now() - inicio).count();
 
-        const int folhasReativo = verificaSolucaoOuFalha(
-            "Guloso reativo", &g, g4, contaFolhas(g4));
+        const int folhasReativo = verificaSolucaoOuFalha("Guloso reativo", &g, g4, contaFolhas(g4));
 
         somaTempoReativo += tempoReativo;
         somaFolhasReativas += mediaReativa;
 
         registraResultado(
             instancia, g.getN(), arestasInstancia,
-            "Guloso reativo", "0.2;0.3;0.4",
+            "Guloso reativo", alfasReativasTexto.str(),
             iteracoesReativas, tamanhoBloco, seed,
             tempoReativo, folhasReativo, mediaReativa, melhorAlfa
         );
@@ -238,7 +283,7 @@ int main(int argc, char* argv[]) {
     cout << "Melhor reativo: " << melhorReativo << "\n";
     cout << "Tempo medio reativo: " << somaTempoReativo / execucoes << " ms\n";
 
-    // Salva as melhores solucoes encontradas para cada instancia
+    // salva as melhores soluções encontradas para cada instancia
     string nomeInstancia = instancia.substr(instancia.find_last_of("/\\") + 1);
 
     size_t pos = nomeInstancia.find_last_of('.');
@@ -250,11 +295,10 @@ int main(int argc, char* argv[]) {
 
     salvaGrafos(g, *melhorGulosoAG, *melhorRandomizadoAG, *melhorReativoAG, arquivoSaida);
 
-    // Libera memoria
+    // libera memória
     delete melhorGulosoAG;
     delete melhorRandomizadoAG;
     delete melhorReativoAG;
-
     delete guloso;
     delete guloso_randomizado;
     delete guloso_reativo;
