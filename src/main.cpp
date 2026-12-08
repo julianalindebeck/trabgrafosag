@@ -172,7 +172,7 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    cout << "Melhor guloso: " << melhorGuloso << "\n";
+    cout << "Melhor guloso (numero de folhas): " << melhorGuloso << "\n";
     cout << "Tempo medio guloso: " << somaTempoGuloso / execucoes << " ms\n\n";
 
     // guloso randomizado
@@ -225,7 +225,7 @@ int main(int argc, char* argv[]) {
     }
 
     cout << "Randomizado - alfa " << alfaRandomizado << "\n";
-    cout << "Melhor solucao: " << melhorRandomizado << "\n";
+    cout << "Melhor solucao (numero de folhas): " << melhorRandomizado << "\n";
     cout << "Tempo medio: " << somaTempoRandomizado / execucoes << " ms\n\n";
 
     // guloso reativo
@@ -280,7 +280,7 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    cout << "Melhor reativo: " << melhorReativo << "\n";
+    cout << "Melhor reativo (numero de folhas): " << melhorReativo << "\n";
     cout << "Tempo medio reativo: " << somaTempoReativo / execucoes << " ms\n";
 
     // salva as melhores soluções encontradas para cada instancia
@@ -291,7 +291,7 @@ int main(int argc, char* argv[]) {
         nomeInstancia = nomeInstancia.substr(0, pos);
     }
 
-    string arquivoSaida = "saida_" + nomeInstancia + ".txt";
+    string arquivoSaida = "resultados/saida_" + nomeInstancia + ".txt";
 
     salvaGrafos(g, *melhorGulosoAG, *melhorRandomizadoAG, *melhorReativoAG, arquivoSaida);
 
@@ -304,8 +304,8 @@ int main(int argc, char* argv[]) {
     delete guloso_reativo;
 
     cout << "\nExperimentos finalizados!\n";
-    cout << "Resultados salvos em resultados.csv\n";
-    cout << "Melhores solucoes salvas em saida.txt\n";
+    cout << "Resultados salvos em resultados/resultados.csv\n";
+    cout << "Melhores solucoes salvas em " << arquivoSaida << "\n";
 
     return 0;
 }
