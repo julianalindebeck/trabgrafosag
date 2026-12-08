@@ -175,7 +175,7 @@ int main(int argc, char* argv[]) {
 
         Grafo* g2 = guloso->geraAGMaxFolhas(&g);
 
-        double tempoGuloso = chrono::duration<double, milli>(chrono::steady_clock::now() - inicio).count();
+        double tempoGuloso = chrono::duration<double>(chrono::steady_clock::now() - inicio).count();
 
         const int folhasGuloso = verificaSolucaoOuFalha("Guloso", &g, g2, contaFolhas(g2));
 
@@ -223,8 +223,7 @@ int main(int argc, char* argv[]) {
                 &g, alfa, iteracoesRandomizado,
                 generator, &mediaRandomizado);
 
-            double tempoRandomizado = chrono::duration<double, milli>(
-                chrono::steady_clock::now() - inicio).count();
+            double tempoRandomizado = chrono::duration<double>(chrono::steady_clock::now() - inicio).count();
 
             const int folhasRandomizado = verificaSolucaoOuFalha(
                 "Guloso randomizado", &g, g3, contaFolhas(g3));
@@ -287,7 +286,7 @@ int main(int argc, char* argv[]) {
             &g, alfasReativas, iteracoesReativas,
             tamanhoBloco, generator, &mediaReativa, &melhorAlfa);
 
-        double tempoReativo = chrono::duration<double, milli>(chrono::steady_clock::now() - inicio).count();
+        double tempoReativo = chrono::duration<double>(chrono::steady_clock::now() - inicio).count();
 
         const int folhasReativo = verificaSolucaoOuFalha("Guloso reativo", &g, g4, contaFolhas(g4));
 
