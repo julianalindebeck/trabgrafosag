@@ -9,7 +9,7 @@
 using namespace std;
 
 void registraResultado(const string& instancia, int vertices, int arestas,const string& algoritmo, const string& alfa, int iteracoes, int bloco, unsigned seed, double tempoMs, int melhorSolucao, double mediaFolhas, double melhorAlfa) {
-    const string caminho = "resultados.csv";
+    const string caminho = "resultados/resultados.csv";
     time_t agora = time(0);
     tm* horarioLocal = localtime(&agora);
     char dataHora[20];
@@ -23,7 +23,7 @@ void registraResultado(const string& instancia, int vertices, int arestas,const 
 
     ofstream arquivo(caminho.c_str(), ios::app);
     if (!arquivo) {
-        throw runtime_error("Erro ao abrir resultados.csv.");
+        throw runtime_error("Erro ao abrir resultados/resultados.csv.");
     }
 
     // escreve o cabeçalho apenas quando o arquivo está vazio
@@ -50,6 +50,6 @@ void registraResultado(const string& instancia, int vertices, int arestas,const 
     arquivo << '\n';
 
     if (!arquivo) {
-        throw runtime_error("Erro ao gravar resultados.csv.");
+        throw runtime_error("Erro ao gravar resultados/resultados.csv.");
     }
 }

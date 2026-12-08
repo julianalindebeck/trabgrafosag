@@ -3,5 +3,8 @@
 /programa
 
 *.txt
+!EXECUCAO.txt
 
 *.csv
+
+/instancias/
